@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "@prisma/client": "^7.10.0",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongoose": "^9.9.4",
+    "multer": "^2.2.0",
+    "prisma": "^8.0.0-rc.12",
+    "xlsx": "^0.18.5"
+  },
+  "scripts": {
+    "start": "node Backened/app.js",
+    "postinstall": "prisma skills sync || exit 0"
+  }
+}

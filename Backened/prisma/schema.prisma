@@ -1,0 +1,235 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                 String    @id @default(uuid())
+  fullName           String
+  email              String    @unique
+  username           String    @unique
+  password           String
+  passwordResetToken String?
+  passwordResetExpiry DateTime?
+  phone              String?
+  staffId            String?   @unique
+  role               String    @default("EXAM_ADMIN")
+  status             String    @default("ACTIVE")
+  lastLogin          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  invigilatorAssignments InvigilatorAssignment[]
+  createdExams           Exam[]                  @relation("ExamCreatedBy")
+  createdPlans           SeatingPlan[]           @relation("PlanCreatedBy")
+  auditLogs              AuditLog[]
+}
+
+model Course {
+  id         String   @id @default(uuid())
+  courseName String
+  courseCode String   @unique
+  branch     String?
+  semester   Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  students    Student[]
+  examCourses ExamCourse[]
+}
+
+model Student {
+  id                String   @id @default(uuid())
+  rollNo            String   @unique
+  registrationNo    String   @unique
+  firstName         String
+  lastName          String?
+  gender            String?
+  year              Int?
+  semester          Int?
+  section           String?
+  eligibilityStatus String   @default("ELIGIBLE")
+  courseId          String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  course      Course              @relation(fields: [courseId], references: [id])
+  allocations SeatingAllocation[]
+}
+
+model Exam {
+  id           String   @id @default(uuid())
+  examName     String
+  academicTerm String?
+  examType     String
+  subjectCode  String?
+  subjectName  String?
+  examDate     DateTime
+  startTime    DateTime
+  endTime      DateTime
+  sessionName  String?
+  status       String   @default("DRAFT")
+  createdById  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  createdBy              User                    @relation("ExamCreatedBy", fields: [createdById], references: [id])
+  examCourses            ExamCourse[]
+  examClassrooms         ExamClassroom[]
+  seatingRules           SeatingRule[]
+  seatingPlans           SeatingPlan[]
+  invigilatorAssignments InvigilatorAssignment[]
+}
+
+model ExamCourse {
+  id          String   @id @default(uuid())
+  examId      String
+  courseId    String
+  subjectCode String?
+  subjectName String?
+  createdAt   DateTime @default(now())
+
+  exam   Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@unique([examId, courseId])
+}
+
+model Classroom {
+  id            String   @id @default(uuid())
+  roomNumber    String
+  roomName      String?
+  building      String?
+  block         String?
+  floor         Int?
+  rows          Int
+  columns       Int
+  seatsPerDesk  Int      @default(1)
+  totalCapacity Int
+  examCapacity  Int
+  status        String   @default("ACTIVE")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  seats                  Seat[]
+  examClassrooms         ExamClassroom[]
+  seatingAllocations     SeatingAllocation[]
+  invigilatorAssignments InvigilatorAssignment[]
+
+  @@unique([building, roomNumber])
+}
+
+model Seat {
+  id           String @id @default(uuid())
+  classroomId  String
+  rowNumber    Int
+  columnNumber Int
+  seatNumber   String
+  status       String @default("ACTIVE")
+
+  classroom   Classroom           @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  allocations SeatingAllocation[]
+
+  @@unique([classroomId, rowNumber, columnNumber])
+  @@unique([classroomId, seatNumber])
+}
+
+model ExamClassroom {
+  id          String @id @default(uuid())
+  examId      String
+  classroomId String
+  status      String @default("SELECTED")
+
+  exam      Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  classroom Classroom @relation(fields: [classroomId], references: [id])
+
+  @@unique([examId, classroomId])
+}
+
+model SeatingRule {
+  id                   String   @id @default(uuid())
+  examId               String
+  ruleName             String
+  patternType          String
+  horizontalSeparation Boolean  @default(false)
+  verticalSeparation   Boolean  @default(false)
+  diagonalSeparation   Boolean  @default(false)
+  alternateSeat        Boolean  @default(false)
+  rollNumberOrder      Boolean  @default(false)
+  densityPercentage    Int      @default(100)
+  priority             String   @default("SOFT")
+  isActive             Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  exam Exam @relation(fields: [examId], references: [id], onDelete: Cascade)
+}
+
+model SeatingPlan {
+  id          String    @id @default(uuid())
+  examId      String
+  version     Int       @default(1)
+  status      String    @default("DRAFT")
+  generatedAt DateTime  @default(now())
+  finalizedAt DateTime?
+  createdById String
+
+  exam        Exam                @relation(fields: [examId], references: [id], onDelete: Cascade)
+  createdBy   User                @relation("PlanCreatedBy", fields: [createdById], references: [id])
+  allocations SeatingAllocation[]
+
+  @@unique([examId, version])
+}
+
+model SeatingAllocation {
+  id                 String   @id @default(uuid())
+  planId             String
+  studentId          String
+  classroomId        String
+  seatId             String
+  allocationMode     String   @default("AUTO")
+  isManuallyModified Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  plan      SeatingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  student   Student     @relation(fields: [studentId], references: [id])
+  classroom Classroom   @relation(fields: [classroomId], references: [id])
+  seat      Seat        @relation(fields: [seatId], references: [id])
+
+  @@unique([planId, studentId])
+  @@unique([planId, seatId])
+}
+
+model InvigilatorAssignment {
+  id           String   @id @default(uuid())
+  examId       String
+  classroomId  String
+  userId       String
+  assignedDate DateTime
+  dutyRole     String   @default("PRIMARY")
+  status       String   @default("ASSIGNED")
+  createdAt    DateTime @default(now())
+
+  exam      Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  classroom Classroom @relation(fields: [classroomId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@unique([examId, classroomId, userId])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String
+  action     String
+  entityType String
+  entityId   String?
+  details    String?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
