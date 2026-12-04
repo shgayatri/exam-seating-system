@@ -1,0 +1,39 @@
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Login from "./pages/Login";
+import Layout from "./components/Layout";
+
+function ProtectedRoute({ children }) {
+  const token = localStorage.getItem("token");
+  return token ? children : <Navigate to="/login" replace />;
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <Layout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="dashboard" element={<h2>Dashboard</h2>} />
+          <Route path="courses" element={<h2>Courses</h2>} />
+          <Route path="classrooms" element={<h2>Classrooms</h2>} />
+          <Route path="students" element={<h2>Students</h2>} />
+          <Route path="exams" element={<h2>Exams</h2>} />
+          <Route path="seating-rules" element={<h2>Seating Rules</h2>} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;

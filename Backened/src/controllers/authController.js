@@ -41,8 +41,6 @@ const login = async (req, res) => {
 
         const user = await loginUser(email, password);
 
-        console.log('loginUser returned:', user);
-
         const token = jwt.sign(
             { userId: user.id,
             role: user.role
@@ -50,8 +48,6 @@ const login = async (req, res) => {
             process.env.JWT_SECRET,
             { expiresIn: "1d" }
         );
-
-        console.log('Generated JWT token:', token);
 
         res.status(200).json({
             message: "Login successful",

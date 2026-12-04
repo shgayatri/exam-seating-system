@@ -4,7 +4,9 @@ const {
     getAllExams,
     getExamById,
     updateExam,
-    deleteExam
+    deleteExam,
+    assignCourseToExam,
+    assignClassroomToExam
 } = require("../services/examService");
 
 // Create Exam
@@ -171,10 +173,56 @@ const deleteExamController = async (req, res) => {
     }
 };
 
+const assignCourseToExamController = async (req, res) => {
+    const { courseId } = req.body;
+    if (!courseId) {
+        return res.status(400).json({ message: "courseId is required" });
+    }
+
+    try {
+        const assignment = await assignCourseToExam({
+            examId: req.params.id,
+            courseId
+        });
+        return res.status(200).json({
+            message: "Course assigned to exam successfully",
+            assignment
+        });
+    } catch (error) {
+        console.error("Assign course to exam error:", error);
+        return res.status(error.code === "P2025" || error.code === "P2003" ? 404 : 400)
+            .json({ message: "Exam or course not found" });
+    }
+};
+
+const assignClassroomToExamController = async (req, res) => {
+    const { classroomId } = req.body;
+    if (!classroomId) {
+        return res.status(400).json({ message: "classroomId is required" });
+    }
+
+    try {
+        const assignment = await assignClassroomToExam({
+            examId: req.params.id,
+            classroomId
+        });
+        return res.status(200).json({
+            message: "Classroom assigned to exam successfully",
+            assignment
+        });
+    } catch (error) {
+        console.error("Assign classroom to exam error:", error);
+        return res.status(error.code === "P2025" || error.code === "P2003" ? 404 : 400)
+            .json({ message: "Exam or classroom not found" });
+    }
+};
+
 module.exports = {
     createExamController,
     getAllExamsController,
     getExamByIdController,
     updateExamController,
-    deleteExamController
+    deleteExamController,
+    assignCourseToExamController,
+    assignClassroomToExamController
 };

@@ -1,21 +1,21 @@
 const { PrismaClient } = require('@prisma/client');
-const bcrypt = require('bcrypt');
 
 (async () => {
+  const email = process.env.CHECK_USER_EMAIL;
+  if (!email) {
+    console.error('Set CHECK_USER_EMAIL to check an account.');
+    process.exitCode = 1;
+    return;
+  }
+
   const prisma = new PrismaClient();
   try {
-    const email = 'newadmin@gmail.com';
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
-      console.log('User not found:', email);
-      process.exit(0);
+      console.log('User not found.');
+      return;
     }
-    console.log('User record:');
-    console.log({ id: user.id, email: user.email, username: user.username, passwordHash: user.password, role: user.role });
-
-    const plain = 'Admin@1234';
-    const match = await bcrypt.compare(plain, user.password);
-    console.log('bcrypt.compare with provided password result:', match);
+    console.log('User found. Password verification is intentionally not logged.');
   } catch (err) {
     console.error(err);
   } finally {

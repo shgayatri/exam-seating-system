@@ -10,8 +10,20 @@ const createStudent = async (studentData) => {
 
     return student;
 };
+
+const importStudents = async (students) =>
+    prisma.$transaction(async (transaction) => {
+        for (const student of students) {
+            await transaction.student.create({ data: student });
+        }
+        return students.length;
+    }, { timeout: 60000 });
+
 const getAllStudents = async () => {
-    const students = await prisma.student.findMany();
+    const students = await prisma.student.findMany({
+        include: { course: true },
+        orderBy: { rollNo: "asc" }
+    });
 
     return students;
 };
@@ -50,6 +62,7 @@ const updateStudent = async (id, studentData) => {
 
 module.exports = {
     createStudent,
+    importStudents,
    getAllStudents,
     getStudentById,
     updateStudent,

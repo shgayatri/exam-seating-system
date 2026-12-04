@@ -47,10 +47,37 @@ const createExam = async (examData) => {
     return exam;
 };
 
+const assignCourseToExam = ({ examId, courseId }) =>
+    prisma.examCourse.upsert({
+        where: {
+            examId_courseId: { examId, courseId }
+        },
+        update: {},
+        create: {
+            exam: { connect: { id: examId } },
+            course: { connect: { id: courseId } }
+        }
+    });
+
+const assignClassroomToExam = ({ examId, classroomId }) =>
+    prisma.examClassroom.upsert({
+        where: {
+            examId_classroomId: { examId, classroomId }
+        },
+        update: { status: "SELECTED" },
+        create: {
+            exam: { connect: { id: examId } },
+            classroom: { connect: { id: classroomId } },
+            status: "SELECTED"
+        }
+    });
+
 module.exports = {
     createExam,
     getAllExams,
     getExamById,
     updateExam,
-    deleteExam
+    deleteExam,
+    assignCourseToExam,
+    assignClassroomToExam
 };

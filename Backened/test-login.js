@@ -1,13 +1,20 @@
 (async () => {
+  const email = process.env.TEST_USER_EMAIL;
+  const password = process.env.TEST_USER_PASSWORD;
+  if (!email || !password) {
+    console.error('Set TEST_USER_EMAIL and TEST_USER_PASSWORD to run this check.');
+    process.exitCode = 1;
+    return;
+  }
+
   try {
-    const res = await fetch('http://localhost:5000/api/auth/login', {
+    const baseUrl = process.env.API_BASE_URL || 'http://localhost:3000/api';
+    const res = await fetch(`${baseUrl}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'newadmin@gmail.com', password: 'Admin@1234' })
+      body: JSON.stringify({ email, password })
     });
-    const text = await res.text();
-    console.log('status', res.status);
-    console.log(text);
+    console.log('Login request status:', res.status);
   } catch (err) {
     console.error(err);
   }

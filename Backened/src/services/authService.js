@@ -52,30 +52,20 @@ const registerUser = async (userData) => {
 // ==================== LOGIN ====================
 
 const loginUser = async (email, password) => {
-
-    console.log("LOGIN EMAIL:", email);
-
     const user = await prisma.user.findUnique({
         where: {
             email: email
         }
     });
 
-    console.log("USER FROM DATABASE:", user);
-
     if (!user) {
         throw new Error("User not found");
     }
-
-    console.log("PASSWORD FROM POSTMAN:", password);
-    console.log("HASH FROM DATABASE:", user.password);
 
     const isPasswordCorrect = await bcrypt.compare(
         password,
         user.password
     );
-
-    console.log("PASSWORD MATCH:", isPasswordCorrect);
 
     if (!isPasswordCorrect) {
         throw new Error("Password is incorrect");

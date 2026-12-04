@@ -2,7 +2,6 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const routes = require('./src/routes');
-const fs = require('fs');
 
 const app = express();
 app.use(cors());
@@ -19,16 +18,7 @@ app.get('/', (req, res) => res.send('OK'));
 
 app.use('/api', routes);
 
-// debug: show PORT environment and .env contents (helpful when system env overrides .env)
-try {
-  const envFile = fs.readFileSync(__dirname + '/.env', 'utf8');
-  console.log('.env contents:\n' + envFile);
-} catch (e) {
-  // ignore if .env missing
-}
-
-console.log('process.env.PORT =', process.env.PORT);
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server listening on http://localhost:${PORT}`);
 });
