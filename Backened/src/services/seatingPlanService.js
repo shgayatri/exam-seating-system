@@ -2,6 +2,9 @@ const { PrismaClient } = require("@prisma/client");
 
 const prisma = new PrismaClient();
 
+const isStudentEligible = (status) =>
+    String(status || "").trim().toUpperCase() === "ELIGIBLE";
+
 const getEligibleStudentsForExam = async (examId) => {
     const examCourses = await prisma.examCourse.findMany({
         where: {
@@ -14,9 +17,8 @@ const getEligibleStudentsForExam = async (examId) => {
 
     const courseIds = examCourses.map((course) => course.courseId);
 
-    return prisma.student.findMany({
+    const students = await prisma.student.findMany({
         where: {
-            eligibilityStatus: "ELIGIBLE",
             ...(courseIds.length > 0 && {
                 courseId: { in: courseIds }
             })
@@ -28,6 +30,8 @@ const getEligibleStudentsForExam = async (examId) => {
             rollNo: "asc"
         }
     });
+
+    return students.filter((student) => isStudentEligible(student.eligibilityStatus));
 
 };
 
@@ -196,5 +200,6 @@ module.exports = {
     getAvailableSeatsForExam,
     getActiveSeatingRulesForExam,
     getSeatingPlanInputs,
-    generateSeatingPlan
+    generateSeatingPlan,
+    isStudentEligible
 };

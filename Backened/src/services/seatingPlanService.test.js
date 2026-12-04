@@ -1,6 +1,14 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { generateSeatingPlan } = require("./seatingPlanService");
+const { generateSeatingPlan, isStudentEligible } = require("./seatingPlanService");
+
+test("recognizes eligible students regardless of capitalization or surrounding spaces", () => {
+    assert.equal(isStudentEligible("ELIGIBLE"), true);
+    assert.equal(isStudentEligible("Eligible"), true);
+    assert.equal(isStudentEligible(" eligible "), true);
+    assert.equal(isStudentEligible("Not Eligible"), false);
+    assert.equal(isStudentEligible(null), false);
+});
 
 test("assigns students from multiple courses across multiple classrooms", () => {
     const students = [

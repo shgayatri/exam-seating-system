@@ -127,7 +127,7 @@ const createSeatingPlan = async (req, res) => {
             }
 
             return newPlan;
-        });
+        }, { maxWait: 10000, timeout: 30000 });
 
         const savedAllocations = await prisma.seatingAllocation.findMany({
             where: { planId: createdPlan.id }
