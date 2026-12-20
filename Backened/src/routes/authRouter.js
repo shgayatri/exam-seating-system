@@ -5,7 +5,12 @@ const roleMiddleware = require("../middleware/roleMiddleware");
 
 const router = express.Router();
 
-router.post("/register", register);
+router.post(
+    "/register",
+    authMiddleware,
+    roleMiddleware("EXAM_ADMIN"),
+    register
+);
 
 router.post("/login", login);
 
@@ -26,7 +31,5 @@ router.get(
         });
     }
 );
-
-
 
 module.exports = router;
